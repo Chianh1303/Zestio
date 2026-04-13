@@ -1,6 +1,7 @@
 package org.example.zestio.controller;
 
 
+import org.example.zestio.dto.DailySummaryDTO;
 import org.example.zestio.model.DailyLog;
 import org.example.zestio.service.DailyService;
 import org.springframework.web.bind.annotation.*;
@@ -28,8 +29,8 @@ public class DailyLogController {
     public Double getTodayCalories(@PathVariable Long userId) {
         return dailyService.getTotalCaloriesToday(userId);
     }
-    @GetMapping("/status/{userId}")
-    public String getStatus(@PathVariable Long userId) {
-        return dailyService.getDailyStatus(userId);
+    @GetMapping("/summary/{userId}")
+    public DailySummaryDTO getSummary(@PathVariable Long userId) {
+        return dailyService.getDailySummary(userId);
     }
 }

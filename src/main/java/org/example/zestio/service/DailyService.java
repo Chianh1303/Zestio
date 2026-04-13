@@ -1,6 +1,7 @@
 package org.example.zestio.service;
 
 
+import org.example.zestio.dto.DailySummaryDTO;
 import org.example.zestio.model.DailyLog;
 import org.example.zestio.model.FoodLibrary;
 import org.example.zestio.model.User;
@@ -55,17 +56,29 @@ public class DailyService {
                 .mapToDouble(DailyLog::getTotalCalories)
                 .sum();
     }
-    public String getDailyStatus(Long userId) {
-        // 1. Lấy TDEE từ HealthService mà bạn làm lúc chiều
+    public DailySummaryDTO getDailySummary(Long userId) {
+        // 1. Lấy mục tiêu TDEE
         double tdee = healthService.calculateFromUser(userId).getTdee();
 
-        // 2. Lấy tổng calo đã ăn hôm nay
-        double consumed = getTotalCaloriesToday(userId);
+        // 2. Lấy tất cả log ăn uống hôm nay
+        List<DailyLog> logs = logRepository.findByUserIdAndLogDate(userId, LocalDate.now());
 
-        // 3. Tính toán còn lại
-        double remaining = tdee - consumed;
+        // 3. Tính toán tổng các chỉ số
+        double consumedCal = 0;
+        double p = 0;
+        double c = 0;
+        double f = 0;
 
-        return String.format("Mục tiêu: %.1f kcal | Đã nạp: %.1f kcal | Còn lại: %.1f kcal",
-                tdee, consumed, remaining);
+        for (DailyLog log : logs) {
+            double q = log.getQuantity(); // Giả sử quantity là hệ số nhân (ví dụ: 2 đơn vị)
+            consumedCal += log.getTotalCalories();
+
+            // Lấy thông tin dinh dưỡng gốc từ thư viện food
+            p += log.getFood().getProtein() * q;
+            c += log.getFood().getCarbs() * q;
+            f += log.getFood().getFat() * q;
+        }
+
+        return new DailySummaryDTO(tdee, consumedCal, tdee - consumedCal, p, c, f);
     }
 }
