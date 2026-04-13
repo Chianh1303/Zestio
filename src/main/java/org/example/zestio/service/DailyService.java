@@ -81,4 +81,25 @@ public class DailyService {
 
         return new DailySummaryDTO(tdee, consumedCal, tdee - consumedCal, p, c, f);
     }
+    public DailyLog updateLog(Long logId, Double newQuantity) {
+        DailyLog log = logRepository.findById(logId)
+                .orElseThrow(() -> new RuntimeException("Không tìm thấy nhật ký này"));
+
+        log.setQuantity(newQuantity);
+        // Tính toán lại tổng calo dựa trên món ăn cũ nhưng số lượng mới
+        log.setTotalCalories(log.getFood().getCalories() * newQuantity);
+
+        return logRepository.save(log);
+    }
+
+    // 2. Xóa một log
+    public void deleteLog(Long logId) {
+        if (!logRepository.existsById(logId)) {
+            throw new RuntimeException("Không tìm thấy nhật ký để xóa");
+        }
+        logRepository.deleteById(logId);
+    }
+    public List<DailyLog> getLogsByDate(Long userId, LocalDate date) {
+        return logRepository.findByUserIdAndLogDate(userId, date);
+    }
 }

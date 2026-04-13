@@ -6,6 +6,9 @@ import org.example.zestio.model.DailyLog;
 import org.example.zestio.service.DailyService;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/logs")
 public class DailyLogController {
@@ -32,5 +35,24 @@ public class DailyLogController {
     @GetMapping("/summary/{userId}")
     public DailySummaryDTO getSummary(@PathVariable Long userId) {
         return dailyService.getDailySummary(userId);
+    }
+
+    // Cập nhật số lượng: /api/logs/update/5?quantity=2.0
+    @PutMapping("/update/{logId}")
+    public DailyLog update(@PathVariable Long logId, @RequestParam Double quantity) {
+        return dailyService.updateLog(logId, quantity);
+    }
+
+    // Xóa log: /api/logs/delete/5
+    @DeleteMapping("/delete/{logId}")
+    public String delete(@PathVariable Long logId) {
+        dailyService.deleteLog(logId);
+        return "Đã xóa bản ghi thành công!";
+    }
+    @GetMapping("/list/{userId}")
+    public List<DailyLog> getLogList(@PathVariable Long userId,
+                                     @RequestParam(required = false) String date) {
+        LocalDate logDate = (date != null) ? LocalDate.parse(date) : LocalDate.now();
+        return dailyService.getLogsByDate(userId, logDate);
     }
 }
