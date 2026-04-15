@@ -8,4 +8,5 @@ import java.util.List;
 public interface FoodLibraryRepository extends JpaRepository<FoodLibrary, Long> {
 
     List<FoodLibrary> findByNameContainingIgnoreCase(String name);
+    List<FoodLibrary> findTop4ByCaloriesLessThanOrderByCaloriesDesc(Double calories);
 }

@@ -4,6 +4,7 @@ package org.example.zestio.controller;
 import org.example.zestio.dto.DailySummaryDTO;
 import org.example.zestio.model.DailyLog;
 import org.example.zestio.service.DailyService;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
@@ -43,11 +44,10 @@ public class DailyLogController {
         return dailyService.updateLog(logId, quantity);
     }
 
-    // Xóa log: /api/logs/delete/5
     @DeleteMapping("/delete/{logId}")
-    public String delete(@PathVariable Long logId) {
+    public ResponseEntity<?> delete(@PathVariable Long logId) {
         dailyService.deleteLog(logId);
-        return "Đã xóa bản ghi thành công!";
+        return ResponseEntity.ok().build(); // Trả về mã 200 OK không kèm body
     }
     @GetMapping("/list/{userId}")
     public List<DailyLog> getLogList(@PathVariable Long userId,

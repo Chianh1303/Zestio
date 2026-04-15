@@ -28,4 +28,8 @@ public class FoodController {
     public FoodLibrary getById(@PathVariable Long id) {
         return foodService.getFoodById(id);
     }
+    @GetMapping("/suggestions/{remaining}")
+    public List<FoodLibrary> suggestFoods(@PathVariable Double remaining) {
+        return foodService.getSuggestions(remaining);
+    }
 }

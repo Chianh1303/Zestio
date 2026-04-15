@@ -22,4 +22,8 @@ public class FoodService {
         return foodRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Không tìm thấy món ăn này!"));
     }
+    public List<FoodLibrary> getSuggestions(Double remainingCalories) {
+        // Lấy các món ăn có calo thấp hơn lượng còn lại, giới hạn lấy khoảng 3-4 món thôi cho đỡ rối
+        return foodRepository.findTop4ByCaloriesLessThanOrderByCaloriesDesc(remainingCalories);
+    }
 }
