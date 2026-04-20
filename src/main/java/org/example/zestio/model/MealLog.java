@@ -21,7 +21,14 @@ public class MealLog {
     @JoinColumn(name = "food_id")
     private FoodLibrary food;
 
-    private Double quantity;
-    private String mealTime; // Sáng, Trưa, Chiều
+    private Double quantity; // Số lượng phần ăn
+
+    // --- NÊN THÊM CÁC TRƯỜNG NÀY ---
+    private Double calories; // Tính bằng: food.calories * quantity
+    private Double protein;
+    private Double carbs;
+    private Double fat;
+
+    private String mealTime;
     private LocalDateTime createdAt = LocalDateTime.now();
 }

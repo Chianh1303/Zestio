@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/logs")
@@ -33,10 +34,6 @@ public class DailyLogController {
     public Double getTodayCalories(@PathVariable Long userId) {
         return dailyService.getTotalCaloriesToday(userId);
     }
-    @GetMapping("/summary/{userId}")
-    public DailySummaryDTO getSummary(@PathVariable Long userId) {
-        return dailyService.getDailySummary(userId);
-    }
 
     // Cập nhật số lượng: /api/logs/update/5?quantity=2.0
     @PutMapping("/update/{logId}")
@@ -55,4 +52,18 @@ public class DailyLogController {
         LocalDate logDate = (date != null) ? LocalDate.parse(date) : LocalDate.now();
         return dailyService.getLogsByDate(userId, logDate);
     }
+    // Endpoint để lấy dữ liệu cho biểu đồ tuần
+    @GetMapping("/weekly/{userId}")
+    public ResponseEntity<List<Map<String, Object>>> getWeeklyStats(@PathVariable Long userId) {
+        // Gọi hàm từ service mà mình vừa map Object[] thành Map lúc nãy
+        List<Map<String, Object>> stats = dailyService.getWeeklyStats(userId);
+
+        if (stats.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+
+        return ResponseEntity.ok(stats);
+    }
+
+
 }

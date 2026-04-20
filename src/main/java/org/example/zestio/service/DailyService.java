@@ -11,7 +11,11 @@ import org.example.zestio.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class DailyService {
@@ -39,14 +43,30 @@ public class DailyService {
         FoodLibrary food = foodRepository.findById(foodId)
                 .orElseThrow(() -> new RuntimeException("Food not found"));
 
-        DailyLog log = new DailyLog();
-        log.setUser(user);
-        log.setFood(food);
-        log.setQuantity(quantity);
-        log.setLogDate(LocalDate.now());
-        // totalCalories sẽ tự tính nhờ @PrePersist trong Entity
+        // 1. Kiểm tra xem món ăn này đã tồn tại trong nhật ký HÔM NAY của User chưa
+        Optional<DailyLog> existingLog = logRepository.findByUserIdAndFoodIdAndLogDate(
+                userId, foodId, LocalDate.now());
 
-        return logRepository.save(log);
+        if (existingLog.isPresent()) {
+            // 2. Nếu ĐÃ CÓ: Tăng số lượng (Quantity) và cập nhật lại Calo
+            DailyLog log = existingLog.get();
+            double newQuantity = log.getQuantity() + quantity;
+            log.setQuantity(newQuantity);
+            log.setTotalCalories(food.getCalories() * newQuantity); // Tính lại tổng calo
+
+            return logRepository.save(log);
+        } else {
+            // 3. Nếu CHƯA CÓ: Tạo mới hoàn toàn như cũ
+            DailyLog log = new DailyLog();
+            log.setUser(user);
+            log.setFood(food);
+            log.setQuantity(quantity);
+            log.setLogDate(LocalDate.now());
+            // totalCalories sẽ tự tính qua @PrePersist hoặc Chanh set thủ công ở đây
+            log.setTotalCalories(food.getCalories() * quantity);
+
+            return logRepository.save(log);
+        }
     }
 
     // Tính tổng calo đã nạp trong ngày hôm nay
@@ -101,5 +121,16 @@ public class DailyService {
     }
     public List<DailyLog> getLogsByDate(Long userId, LocalDate date) {
         return logRepository.findByUserIdAndLogDate(userId, date);
+    }
+    public List<Map<String, Object>> getWeeklyStats(Long userId) {
+        LocalDate startDate = LocalDate.now().minusDays(6); // Lấy từ 7 ngày trước
+        List<Object[]> results = logRepository.getWeeklyCalories(userId, startDate);
+
+        return results.stream().map(result -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("day", result[0].toString());      // logDate
+            map.put("calories", result[1]);           // SUM(totalCalories)
+            return map;
+        }).collect(Collectors.toList());
     }
 }

@@ -25,8 +25,9 @@ public class DailyLog {
     private Double totalCalories; // = food.calories * quantity
     private LocalDate logDate;
 
-    @PrePersist // Tự động tính calo và gán ngày trước khi lưu vào DB
-    public void prePersist() {
+    @PrePersist
+    @PreUpdate // Thêm cái này để khi sửa số lượng, Calo tự cập nhật theo
+    public void calculateTotalCalories() {
         if (this.logDate == null) this.logDate = LocalDate.now();
         if (this.food != null && this.quantity != null) {
             this.totalCalories = this.food.getCalories() * this.quantity;

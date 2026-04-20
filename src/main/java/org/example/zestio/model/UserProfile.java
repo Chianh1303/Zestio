@@ -1,5 +1,6 @@
 package org.example.zestio.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.Data;
 import jakarta.persistence.Id;
@@ -19,6 +20,7 @@ public class UserProfile {
 
     private String fullName;
     private String gender; // "Male" hoặc "Female"
+    @JsonFormat(pattern = "yyyy-MM-dd")
     private LocalDate dateOfBirth;
     private Double height; // cm
     private Double weight; // kg
