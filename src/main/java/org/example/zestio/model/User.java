@@ -3,7 +3,6 @@ package org.example.zestio.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.Data;
-import jakarta.persistence.Id;
 import java.time.LocalDateTime;
 
 @Entity
@@ -14,10 +13,18 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true)
+    @Column(unique = true, nullable = false)
+    private String username; // Thêm cái này để khớp với AuthController
+
+    @Column(unique = true, nullable = false)
     private String email;
-    private String password;
-    private String role = "USER";
+
+    @Column(nullable = false)
+    private String password; // Chỗ này sẽ lưu mật khẩu đã mã hóa
+
+    private String role = "ROLE_USER"; // Nên để "ROLE_USER" để Spring Security dễ nhận diện
+
+    @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
 
     @PrePersist
@@ -25,7 +32,8 @@ public class User {
         this.createdAt = LocalDateTime.now();
     }
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    // Nếu Chanh có bảng UserProfile riêng
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     @JsonIgnore
     private UserProfile profile;
 }
